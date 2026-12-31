@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10091a">
+<title>Área do Assinante | PRIVSEXY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10091a;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#1c1227;border-bottom:1px solid #48245d;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:bold;color:#c77dff}
+button{border:0;border-radius:8px;padding:11px 16px;background:#962ee8;color:white;font-weight:bold;cursor:pointer}
+main{max-width:1000px;margin:auto;padding:25px 18px}
+h1{color:#d49aff}
+.perfil,.bloco{background:#1c1227;border:1px solid #48245d;border-radius:14px;padding:20px;margin-bottom:20px}
+.dados{color:#d5c4df;line-height:1.9}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+.menu button{min-height:55px;background:#2a1938;border:1px solid #633b7b}
+.menu button.ativo{background:#962ee8}
+.conteudo{min-height:150px;color:#d5c4df;line-height:1.6}
+.msg{color:#ffaaaa}
+footer{text-align:center;color:#8f7c9b;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PRIVSEXY</div>
+ <button onclick="sair()">SAIR</button>
+</header>
+
+<main>
+ <h1>Minha área</h1>
+
+ <section class="perfil">
+  <h2>Meu perfil</h2>
+  <div class="dados" id="perfil">Carregando seus dados...</div>
+ </section>
+
+ <nav class="menu">
+  <button class="ativo" onclick="abrir('criadores',this)">Criadores</button>
+  <button onclick="abrir('assinaturas',this)">Minhas assinaturas</button>
+  <button onclick="abrir('pagamentos',this)">Pagamentos</button>
+  <button onclick="abrir('perfil',this)">Meu perfil</button>
+ </nav>
+
+ <section class="bloco">
+  <h2 id="titulo">Descobrir criadores</h2>
+  <div class="conteudo" id="conteudo">
+   O catálogo de criadores será disponibilizado nesta área.
+  </div>
+ </section>
+
+ <div class="msg" id="msg"></div>
+</main>
+
+<footer>PRIVSEXY © 2026</footer>
+
+<script>
+const DB="https://privsexy-98d4c-default-rtdb.firebaseio.com";
+
+async function apiUrl(){
+ const r=await fetch(DB+"/configuracoes/servidor.json?nocache="+Date.now(),{cache:"no-store"});
+ if(!r.ok) throw new Error("Não foi possível localizar a API.");
+ const d=await r.json();
+ if(!d || !d.urlApi || !d.urlApi.startsWith("https://"))
+  throw new Error("Servidor temporariamente indisponível.");
+ return d.urlApi.replace(/\/+$/,"");
+}
+
+async function carregarPerfil(){
+ const token=sessionStorage.getItem("privsexy_token");
+ const tipo=sessionStorage.getItem("privsexy_tipo");
+
+ if(!token || tipo!=="usuario"){
+  location.href="login.html";
+  return;
+ }
+
+ try{
+  const api=await apiUrl();
+  const r=await fetch(api+"/api/assinante/perfil",{
+   headers:{Authorization:"Bearer "+token}
+  });
+  const d=await r.json();
+
+  if(!r.ok) throw new Error(d.erro||"Não foi possível carregar o perfil.");
+
+  const p=d.perfil;
+  document.getElementById("perfil").innerHTML=
+   "<strong>Nome:</strong> "+escapar(p.nome)+"<br>"+
+   "<strong>E-mail:</strong> "+escapar(p.email)+"<br>"+
+   "<strong>Status:</strong> "+escapar(p.status||"Ativo");
+
+ }catch(e){
+  document.getElementById("perfil").textContent=e.message;
+ }
+}
+
+function escapar(v){
+ const el=document.createElement("span");
+ el.textContent=String(v??"");
+ return el.innerHTML;
+}
+
+function abrir(area,botao){
+ document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("ativo"));
+ botao.classList.add("ativo");
+
+ const titulos={
+  criadores:"Descobrir criadores",
+  assinaturas:"Minhas assinaturas",
+  pagamentos:"Histórico de pagamentos",
+  perfil:"Meu perfil"
+ };
+
+ const mensagens={
+  criadores:"O catálogo de criadores será disponibilizado nesta área.",
+  assinaturas:"Aqui aparecerão suas assinaturas ativas e encerradas.",
+  pagamentos:"Aqui ficará seu histórico de pagamentos.",
+  perfil:"Seus dados estão disponíveis no cartão acima."
+ };
+
+ document.getElementById("titulo").textContent=titulos[area];
+ document.getElementById("conteudo").textContent=mensagens[area];
+}
+
+function sair(){
+ sessionStorage.removeItem("privsexy_token");
+ sessionStorage.removeItem("privsexy_tipo");
+ location.href="login.html";
+}
+
+carregarPerfil();
+</script>
+</body>
+</html>

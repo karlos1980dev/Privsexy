@@ -58,8 +58,10 @@ document.getElementById("form").addEventListener("submit",async e=>{
   sessionStorage.setItem("privsexy_tipo",d.tipo);
   if(d.tipo==="criador"){
    location.href=api+"/painel/";
+  }else if(d.tipo==="usuario"){
+   location.href="assinante.html";
   }else{
-   m.textContent="Login realizado! A área do assinante será disponibilizada na próxima etapa.";
+   throw new Error("Tipo de conta não reconhecido.");
   }
  }catch(err){m.textContent=err.message}
  finally{b.disabled=false;b.textContent="ENTRAR"}
