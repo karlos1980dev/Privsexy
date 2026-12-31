@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRIVSEXY | Painel do Criador</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0910;--panel:#17121f;--panel2:#21172c;--purple:#a442e8;--light:#d9a5ff;--muted:#a69bad;--border:#382447}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.hidden{display:none!important}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 17px;background:var(--purple);color:white;font-weight:bold}
+button:hover{filter:brightness(1.15)}
+input,textarea{width:100%;padding:14px;margin:8px 0 17px;background:#0d0a12;border:1px solid #49305b;border-radius:9px;color:white;font:inherit}
+label{font-size:13px;color:#d8c8e3}
+.muted{color:var(--muted)}
+.error{color:#ff7777}.success{color:#8bffb0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:17px}
+#login{max-width:440px;margin:12vh auto;padding:20px}
+.login-logo{font-size:32px;font-weight:900;color:var(--light);margin-bottom:25px}
+.login-logo span{color:white}
+.login-card h1{font-size:25px}
+.layout{min-height:100vh;display:flex}
+.sidebar{width:245px;background:#120d19;border-right:1px solid var(--border);padding:25px 15px;flex-shrink:0}
+.logo{font-size:25px;font-weight:900;color:var(--light);padding:5px 12px}
+.logo span{color:white}
+.side-label{font-size:10px;letter-spacing:2px;color:#887b91;margin:30px 12px 12px}
+.menu button{display:block;width:100%;text-align:left;background:transparent;color:#c9bbd2;margin:4px 0;padding:13px;border-radius:9px;font-weight:normal}
+.menu button.active,.menu button:hover{background:#30203d;color:#fff}
+.menu button b{display:inline-block;width:27px;color:var(--light)}
+.side-bottom{margin-top:35px;padding:12px}
+.main{flex:1;min-width:0;padding:28px;max-width:1400px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.topbar h1{font-size:25px;margin:0 0 7px}
+.avatar{width:43px;height:43px;border-radius:50%;background:#39204d;display:grid;place-items:center;color:var(--light);font-weight:bold}
+.welcome{background:linear-gradient(115deg,#29143b,#171020 75%);border:1px solid #56316e;border-radius:17px;padding:25px;margin-bottom:20px}
+.welcome h2{margin:0 0 9px;font-size:22px}
+.notice{margin-top:17px;padding:12px;background:#382713;color:#ffd58b;border-radius:9px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+.metric{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;min-width:0}
+.metric small{color:var(--muted)}
+.metric strong{display:block;font-size:24px;color:var(--light);margin-top:13px;overflow-wrap:anywhere}
+.section-title{font-size:20px;margin:26px 0 15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.placeholder{border:1px dashed #65447b;border-radius:12px;padding:25px;text-align:center;color:var(--muted);background:#130e19}
+.placeholder .symbol{font-size:35px;color:var(--light);margin-bottom:10px}
+.page{display:none}.page.active{display:block}
+.profile-form{max-width:650px}
+textarea{min-height:120px;resize:vertical}
+.pill{display:inline-block;padding:6px 10px;background:#30203d;border-radius:20px;color:var(--light);font-size:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.secondary{background:#30203d}
+@media(max-width:850px){.sidebar{width:190px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.layout{display:block}.sidebar{width:100%;padding:12px;border-right:0;border-bottom:1px solid var(--border)}
+.logo{padding:5px}.side-label,.side-bottom{display:none}
+.menu{display:flex;overflow-x:auto;gap:5px;padding-top:10px}
+.menu button{white-space:nowrap;width:auto;padding:10px;font-size:12px}
+.menu button b{width:auto;margin-right:5px}
+.main{padding:18px 13px}.grid{gap:9px}.metric{padding:13px}
+.metric strong{font-size:19px}.two{grid-template-columns:1fr}
+.topbar h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="login-logo">PRIV<span>SEXY</span></div>
+  <div class="card login-card">
+    <h1>Acesse sua conta</h1>
+    <p class="muted">Entre no seu espaço exclusivo de criador.</p>
+    <form id="loginForm">
+      <label>E-mail</label>
+      <input id="email" type="email" placeholder="Seu e-mail" required>
+      <label>Senha</label>
+      <input id="senha" type="password" placeholder="Sua senha" required>
+      <button type="submit" style="width:100%">ENTRAR NO PAINEL</button>
+    </form>
+    <p id="mensagem" role="status"></p>
+  </div>
+</section>
+
+<div id="dashboard" class="layout hidden">
+<aside class="sidebar">
+  <div class="logo">PRIV<span>SEXY</span></div>
+  <div class="side-label">ÁREA DO CRIADOR</div>
+  <nav class="menu">
+    <button class="active" data-page="inicio"><b>⌂</b> Visão geral</button>
+    <button data-page="perfil"><b>♙</b> Meu perfil</button>
+    <button data-page="publicacoes"><b>▣</b> Publicações</button>
+    <button data-page="assinantes"><b>♡</b> Assinantes</button>
+    <button data-page="vendas"><b>▤</b> Vendas</button>
+    <button data-page="carteira"><b>◈</b> Minha carteira</button>
+  </nav>
+  <div class="side-bottom">
+    <p class="muted" style="font-size:12px">PRIVSEXY · Área do criador</p>
+    <button id="sair" class="secondary" style="width:100%">SAIR DA CONTA</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="tituloPagina">Visão geral</h1>
+      <div class="muted" style="font-size:13px">Gerencie seu espaço de criador.</div>
+    </div>
+    <div class="avatar" id="avatar">C</div>
+  </div>
+
+  <section class="page active" id="page-inicio">
+    <div class="welcome">
+      <span class="pill">PAINEL DO CRIADOR</span>
+      <h2>Olá, <span id="nome"></span>!</h2>
+      <p class="muted">Bem-vindo ao seu espaço PRIVSEXY.</p>
+      <div id="aviso" class="notice"></div>
+    </div>
+
+    <div class="grid">
+      <div class="metric"><small>Plano mensal</small><strong>R$ 20,00</strong></div>
+      <div class="metric"><small>Comissão da plataforma</small><strong>10%</strong></div>
+      <div class="metric"><small>Sua participação nas vendas</small><strong>90%</strong></div>
+      <div class="metric"><small>Status da conta</small><strong id="status">—</strong></div>
+    </div>
+
+    <h2 class="section-title">Acesso rápido</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Minhas publicações</h3>
+        <p class="muted">Organize suas fotos e vídeos em um só lugar.</p>
+        <button data-go="publicacoes">ABRIR PUBLICAÇÕES</button>
+      </div>
+      <div class="card">
+        <h3>Minha carteira</h3>
+        <p class="muted">Acompanhe seus ganhos e solicitações de saque.</p>
+        <button data-go="carteira">VER CARTEIRA</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-perfil">
+    <div class="card profile-form">
+      <h2>Meu perfil</h2>
+      <p id="emailPerfil" class="muted"></p>
+      <form id="perfilForm">
+        <label>Nome de exibição</label>
+        <input id="perfilNome" minlength="2" maxlength="60" required>
+        <label>Nome de usuário</label>
+        <input id="perfilUsuario" minlength="3" maxlength="25" pattern="[a-zA-Z0-9_]+" required>
+        <label>Biografia</label>
+        <textarea id="perfilBio" maxlength="500" placeholder="Conte um pouco sobre você..."></textarea>
+        <button type="submit">SALVAR ALTERAÇÕES</button>
+        <p id="perfilMensagem" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="page" id="page-publicacoes">
+    <div class="card">
+      <h2>Minhas publicações</h2>
+      <p class="muted">Seu espaço para organizar conteúdos exclusivos.</p>
+      <div class="placeholder">
+        <div class="symbol">＋</div>
+        <h3>Biblioteca de conteúdo</h3>
+        <p>A área visual de envio de fotos e vídeos está sendo preparada.</p>
+        <span class="pill">PUBLICAÇÃO EM DESENVOLVIMENTO</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-assinantes">
+    <div class="card">
+      <h2>Meus assinantes</h2>
+      <p class="muted">Área de acompanhamento dos assinantes e relacionamento com seu público.</p>
+      <div class="placeholder">
+        <div class="symbol">♡</div>
+        <h3>Seus assinantes aparecerão aqui</h3>
+        <p>Esta área está em preparação visual.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-vendas">
+    <div class="card">
+      <h2>Minhas vendas</h2>
+      <p class="muted">Acompanhe suas vendas e o resultado das publicações.</p>
+      <div class="grid">
+        <div class="metric"><small>Vendas realizadas</small><strong>—</strong></div>
+        <div class="metric"><small>Comissão PRIVSEXY</small><strong>10%</strong></div>
+        <div class="metric"><small>Sua parte</small><strong>90%</strong></div>
+      </div>
+      <div class="placeholder">O histórico de vendas será conectado posteriormente.</div>
+    </div>
+  </section>
+
+  <section class="page" id="page-carteira">
+    <div class="card">
+      <h2>Minha carteira</h2>
+      <p class="muted">Visualize seus ganhos e acompanhe os saques.</p>
+      <div class="grid">
+        <div class="metric"><small>Saldo disponível</small><strong>R$ 0,00</strong></div>
+        <div class="metric"><small>Saldo pendente</small><strong>R$ 0,00</strong></div>
+      </div>
+      <div class="placeholder">
+        <div class="symbol">◈</div>
+        <h3>Carteira do criador</h3>
+        <p>O extrato e as solicitações de saque serão conectados ao backend posteriormente.</p>
+        <span class="pill">VISUAL DEMONSTRATIVO</span>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+const API = "";
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const mensagem = document.getElementById("mensagem");
+
+function abrirPagina(pagina){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+  const alvo=document.getElementById("page-"+pagina);
+  if(alvo) alvo.classList.add("active");
+  const botao=document.querySelector('[data-page="'+pagina+'"]');
+  if(botao) botao.classList.add("active");
+  const titulos={inicio:"Visão geral",perfil:"Meu perfil",publicacoes:"Publicações",assinantes:"Assinantes",vendas:"Vendas",carteira:"Minha carteira"};
+  document.getElementById("tituloPagina").textContent=titulos[pagina]||"Painel";
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>abrirPagina(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>abrirPagina(b.dataset.go)));
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  mensagem.textContent="Verificando acesso...";
+  mensagem.className="";
+  try{
+    const resposta=await fetch(API+"/api/auth/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        email:document.getElementById("email").value,
+        senha:document.getElementById("senha").value
+      })
+    });
+    const dados=await resposta.json();
+    if(!resposta.ok)throw new Error(dados.erro||"Falha no login.");
+    if(dados.tipo!=="criador")throw new Error("Esta área é exclusiva para criadores.");
+    sessionStorage.setItem("privsexy_token",dados.token);
+
+    const respostaPerfil=await fetch("/api/criador/perfil",{
+      headers:{Authorization:"Bearer "+dados.token}
+    });
+    const perfil=await respostaPerfil.json();
+    if(!respostaPerfil.ok)throw new Error(perfil.erro||"Não foi possível carregar o perfil.");
+
+    document.getElementById("nome").textContent=perfil.nome||"Criador";
+    document.getElementById("avatar").textContent=(perfil.nome||"C").charAt(0).toUpperCase();
+    document.getElementById("emailPerfil").textContent=perfil.email||"";
+    document.getElementById("status").textContent=perfil.status||"—";
+    document.getElementById("perfilNome").value=perfil.nome||"";
+    document.getElementById("perfilUsuario").value=perfil.usuario||"";
+    document.getElementById("perfilBio").value=perfil.biografia||"";
+    document.getElementById("aviso").textContent=perfil.status==="ativo"
+      ?"Sua conta está ativa."
+      :"Sua conta está aguardando pagamento. A publicação e as vendas dependerão da ativação do plano.";
+
+    login.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    abrirPagina("inicio");
+  }catch(erro){
+    mensagem.textContent=erro.message;
+    mensagem.className="error";
+  }
+});
+
+document.getElementById("perfilForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const msg=document.getElementById("perfilMensagem");
+  const token=sessionStorage.getItem("privsexy_token");
+  msg.textContent="Salvando perfil...";
+  msg.className="";
+  try{
+    const resposta=await fetch("/api/criador/perfil",{
+      method:"PUT",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+      body:JSON.stringify({
+        nome:document.getElementById("perfilNome").value,
+        usuario:document.getElementById("perfilUsuario").value,
+        biografia:document.getElementById("perfilBio").value
+      })
+    });
+    const resultado=await resposta.json();
+    if(!resposta.ok)throw new Error(resultado.erro||"Não foi possível salvar.");
+    document.getElementById("nome").textContent=resultado.nome;
+    document.getElementById("avatar").textContent=(resultado.nome||"C").charAt(0).toUpperCase();
+    msg.textContent="Perfil atualizado com sucesso!";
+    msg.className="success";
+  }catch(erro){
+    msg.textContent=erro.message;
+    msg.className="error";
+  }
+});
+
+document.getElementById("sair").addEventListener("click",()=>{
+  sessionStorage.removeItem("privsexy_token");
+  dashboard.classList.add("hidden");
+  login.classList.remove("hidden");
+  document.getElementById("senha").value="";
+  mensagem.textContent="Você saiu da sua conta.";
+  abrirPagina("inicio");
+});
+</script>
+</body>
+</html>
