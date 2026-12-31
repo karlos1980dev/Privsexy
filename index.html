@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10091a">
+<title>PRIVSEXY | Sua liberdade, seu conteúdo</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#10091a;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 7%;
+  border-bottom:1px solid #33203f;
+}
+.logo{font-size:27px;font-weight:900;color:#c77dff}
+nav a{
+  color:white;text-decoration:none;margin-left:15px;
+  font-size:14px
+}
+.btn{
+  display:inline-block;background:#962ee8;color:white;
+  padding:13px 22px;border-radius:9px;
+  text-decoration:none;font-weight:bold;border:0;
+  cursor:pointer
+}
+.hero{
+  text-align:center;padding:85px 20px 65px;
+  background:radial-gradient(ellipse at top,#48205f 0%,#10091a 65%);
+}
+.hero h1{font-size:42px;margin-bottom:18px}
+.hero h1 span{color:#c77dff}
+.hero p{color:#c8b9d2;line-height:1.7;max-width:540px;margin:0 auto 25px}
+.tag{
+  display:inline-block;border:1px solid #a64be8;
+  color:#d9aaff;padding:7px 14px;border-radius:30px;
+  font-size:12px;margin-bottom:22px
+}
+.container{max-width:1050px;margin:auto;padding:45px 20px}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;margin-top:25px
+}
+.card{
+  background:#1c1227;border:1px solid #382247;
+  border-radius:15px;padding:25px
+}
+.card h3{color:#d49aff;margin-bottom:12px}
+.card p{color:#b9a9c5;line-height:1.6;font-size:14px}
+.price{font-size:29px;font-weight:bold;margin:15px 0;color:white}
+.price small{font-size:13px;color:#b9a9c5}
+.section-title{text-align:center;font-size:27px}
+footer{
+  text-align:center;padding:30px;color:#9889a4;
+  border-top:1px solid #33203f;font-size:12px
+}
+.notice{
+  margin-top:25px;color:#b9a9c5;font-size:12px;
+  line-height:1.6
+}
+@media(max-width:500px){
+  .hero h1{font-size:32px}
+  nav a{margin-left:8px;font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PRIVSEXY</div>
+  <nav>
+    <a href="login.html">Entrar</a>
+    <a href="cadastro.html">Cadastrar</a>
+    <a href="#planos">Planos</a>
+    <a href="#criadores">Criadores</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="tag">PLATAFORMA EXCLUSIVA PARA MAIORES DE 18 ANOS</div>
+  <h1>Seu conteúdo.<br><span>Suas regras.</span></h1>
+  <p>
+    Crie sua página, compartilhe seu conteúdo e construa
+    sua comunidade em uma plataforma feita para criadores.
+  </p>
+  <a class="btn" href="cadastro.html">QUERO SER CRIADOR</a>
+</section>
+
+<section class="container" id="criadores">
+  <h2 class="section-title">Para quem cria</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Sua própria página</h3>
+      <p>Tenha um espaço exclusivo para apresentar seu trabalho e publicar conteúdos.</p>
+    </div>
+    <div class="card">
+      <h3>Suas vendas</h3>
+      <p>Organize assinaturas e conteúdos pagos para sua comunidade.</p>
+    </div>
+    <div class="card">
+      <h3>Mais liberdade</h3>
+      <p>Sem comissão da plataforma sobre suas vendas. As taxas dos meios de pagamento podem se aplicar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container" id="planos">
+  <h2 class="section-title">Plano de criador</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>PRIVSEXY Criador</h3>
+      <div class="price">R$ 20,00 <small>/ mês</small></div>
+      <p>10 GB de armazenamento por criador.</p>
+      <p style="margin-top:12px">0% de comissão da plataforma sobre as vendas.</p>
+      <a class="btn" href="cadastro.html" style="margin-top:20px">Começar</a>
+    </div>
+  </div>
+  <p class="notice">
+    O acesso à publicação de conteúdo adulto dependerá da verificação
+    de idade e identidade, da comprovação de consentimento das pessoas
+    retratadas e da aprovação das regras da plataforma.
+  </p>
+</section>
+
+<footer>
+  PRIVSEXY © 2026 — Plataforma destinada exclusivamente a maiores de 18 anos.
+</footer>
+
+</body>
+</html>

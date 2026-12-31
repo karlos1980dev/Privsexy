@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10091a">
+<title>Entrar | PRIVSEXY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10091a;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:420px;background:#1c1227;border:1px solid #48245d;border-radius:18px;padding:28px}
+h1{color:#c77dff;text-align:center}
+p{color:#c8b9d2;text-align:center;line-height:1.5}
+label{display:block;margin:16px 0 7px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #543766;background:#10091a;color:white}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#962ee8;color:white;font-weight:bold;margin-top:22px}
+a{color:#d49aff}
+.msg{margin-top:15px;text-align:center;color:#ffaaaa}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>PRIVSEXY</h1>
+<p>Entre na sua conta.</p>
+<form id="form">
+<label>E-mail</label>
+<input id="email" type="email" required autocomplete="email">
+<label>Senha</label>
+<input id="senha" type="password" required autocomplete="current-password">
+<button id="enviar">ENTRAR</button>
+<div class="msg" id="msg"></div>
+</form>
+<p>Não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+<p><a href="index.html">Voltar ao início</a></p>
+</main>
+<script>
+const DB="https://privsexy-98d4c-default-rtdb.firebaseio.com";
+async function apiUrl(){
+ const r=await fetch(DB+"/configuracoes/servidor.json?nocache="+Date.now(),{cache:"no-store"});
+ if(!r.ok) throw new Error("Não foi possível localizar o servidor.");
+ const d=await r.json();
+ if(!d || !d.urlApi || !d.urlApi.startsWith("https://")) throw new Error("Servidor temporariamente indisponível.");
+ return d.urlApi.replace(/\/+$/,"");
+}
+document.getElementById("form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const b=document.getElementById("enviar"),m=document.getElementById("msg");
+ b.disabled=true;b.textContent="VERIFICANDO...";m.textContent="";
+ try{
+  const api=await apiUrl();
+  const r=await fetch(api+"/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+   email:document.getElementById("email").value.trim(),
+   senha:document.getElementById("senha").value
+  })});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.erro||"Falha no login.");
+  sessionStorage.setItem("privsexy_token",d.token);
+  sessionStorage.setItem("privsexy_tipo",d.tipo);
+  if(d.tipo==="criador"){
+   location.href=api+"/painel/";
+  }else{
+   m.textContent="Login realizado! A área do assinante será disponibilizada na próxima etapa.";
+  }
+ }catch(err){m.textContent=err.message}
+ finally{b.disabled=false;b.textContent="ENTRAR"}
+});
+</script>
+</body>
+</html>
