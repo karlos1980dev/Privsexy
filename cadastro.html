@@ -45,7 +45,11 @@ a{color:#d49aff}
 <p><a href="index.html">Voltar ao início</a></p>
 </main>
 <script>
+
 const DB="https://privsexy-98d4c-default-rtdb.firebaseio.com";
+let aguardandoCodigo = false;
+let emailPendente = "";
+
 async function apiUrl(){
  const r=await fetch(DB+"/configuracoes/servidor.json?nocache="+Date.now(),{cache:"no-store"});
  if(!r.ok) throw new Error("Não foi possível localizar o servidor.");
@@ -53,28 +57,92 @@ async function apiUrl(){
  if(!d || !d.urlApi || !d.urlApi.startsWith("https://")) throw new Error("Servidor temporariamente indisponível.");
  return d.urlApi.replace(/\/+$/,"");
 }
+
 document.getElementById("form").addEventListener("submit",async e=>{
  e.preventDefault();
- const b=document.getElementById("enviar"),m=document.getElementById("msg");
- b.disabled=true;b.textContent="CRIANDO CONTA...";m.textContent="";
+
+ const b=document.getElementById("enviar");
+ const m=document.getElementById("msg");
+ b.disabled=true;
+ m.textContent="";
+
  try{
   const api=await apiUrl();
-  const r=await fetch(api+"/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-   nome:document.getElementById("nome").value.trim(),
-   email:document.getElementById("email").value.trim(),
-   senha:document.getElementById("senha").value,
-   tipo:document.getElementById("tipo").value,
-   maiorDe18:document.getElementById("idade").checked,
-   aceitouTermos:document.getElementById("termos").checked
-  })});
+
+  if(!aguardandoCodigo){
+   b.textContent="ENVIANDO CÓDIGO...";
+
+   emailPendente=document.getElementById("email").value.trim();
+
+   const r=await fetch(api+"/api/auth/register",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     nome:document.getElementById("nome").value.trim(),
+     email:emailPendente,
+     senha:document.getElementById("senha").value,
+     tipo:document.getElementById("tipo").value,
+     maiorDe18:document.getElementById("idade").checked,
+     aceitouTermos:document.getElementById("termos").checked
+    })
+   });
+
+   const d=await r.json();
+   if(!r.ok) throw new Error(d.erro||"Não foi possível enviar o código.");
+
+   aguardandoCodigo=true;
+
+   document.getElementById("senha").value="";
+   document.getElementById("senha").disabled=true;
+
+   const campo=document.createElement("div");
+   campo.id="areaCodigo";
+   campo.innerHTML=`
+    <label for="codigo">Código recebido por e-mail</label>
+    <input id="codigo" type="text" inputmode="numeric"
+     maxlength="6" pattern="[0-9]{6}" required
+     placeholder="Digite os 6 números">
+    <p>Confira também a caixa de spam. O código expira em 10 minutos.</p>
+   `;
+
+   document.getElementById("form").insertBefore(campo,b);
+   b.textContent="CONFIRMAR E-MAIL";
+   m.textContent="Código enviado! Confira seu e-mail.";
+   return;
+  }
+
+  b.textContent="CONFIRMANDO...";
+
+  const codigo=document.getElementById("codigo").value.trim();
+
+  const r=await fetch(api+"/api/auth/verify-email",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    email:emailPendente,
+    codigo
+   })
+  });
+
   const d=await r.json();
-  if(!r.ok) throw new Error(d.erro||"Não foi possível criar a conta.");
-  m.textContent="Conta criada! Agora entre com seu e-mail e senha.";
+  if(!r.ok) throw new Error(d.erro||"Código inválido.");
+
+  m.textContent="E-mail confirmado! Sua conta foi ativada.";
+  b.textContent="CONCLUÍDO";
   document.getElementById("form").reset();
-  setTimeout(()=>location.href="login.html",1800);
- }catch(err){m.textContent=err.message}
- finally{b.disabled=false;b.textContent="CRIAR MINHA CONTA"}
+
+  setTimeout(()=>location.href="login.html",2000);
+
+ }catch(err){
+  m.textContent=err.message;
+ }finally{
+  if(!m.textContent.includes("Sua conta foi ativada.")){
+   b.disabled=false;
+   b.textContent=aguardandoCodigo?"CONFIRMAR E-MAIL":"CRIAR MINHA CONTA";
+  }
+ }
 });
+
 </script>
 </body>
 </html>
