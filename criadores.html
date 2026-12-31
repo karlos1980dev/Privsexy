@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criadores | PRIVSEXY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100b18;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#1c1028;border-bottom:1px solid #48265f}
+header h1{margin:0;color:#d9a5ff}
+main{max-width:1000px;margin:auto;padding:22px}
+a{color:#d9a5ff;text-decoration:none}
+.voltar{display:inline-block;margin-bottom:20px}
+h2{margin-top:5px}
+#lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#21152e;border:1px solid #49305b;border-radius:14px;padding:20px}
+.card h3{margin:0 0 8px;color:#e4b8ff}
+.usuario{color:#c89de4;font-size:14px}
+.bio{color:#ddd;line-height:1.5;min-height:48px}
+.botao{display:inline-block;background:#a34bd1;color:white;padding:11px 17px;border-radius:8px;margin-top:10px}
+#msg{color:#c9a7dc;margin:20px 0}
+</style>
+</head>
+<body>
+<header><h1>PRIVSEXY</h1></header>
+<main>
+<a class="voltar" href="assinante.html">← Voltar à minha área</a>
+<h2>Conheça nossos criadores</h2>
+<p>Descubra perfis e conteúdos exclusivos.</p>
+<div id="msg">Carregando criadores...</div>
+<div id="lista"></div>
+</main>
+<script>
+const DB="https://privsexy-98d4c-default-rtdb.firebaseio.com";
+
+function escapar(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function carregar(){
+ const msg=document.getElementById("msg");
+ const lista=document.getElementById("lista");
+
+ try{
+  const config=await fetch(DB+"/configuracoes/servidor.json?nocache="+Date.now());
+  if(!config.ok) throw new Error("Não foi possível localizar a API.");
+
+  const dados=await config.json();
+  if(!dados.urlApi) throw new Error("API indisponível.");
+
+  const resposta=await fetch(dados.urlApi.replace(/\/+$/,"")+"/api/criadores");
+  const resultado=await resposta.json();
+
+  if(!resposta.ok) throw new Error(resultado.erro||"Falha ao carregar.");
+
+  if(!resultado.criadores.length){
+   msg.textContent="Ainda não há criadores disponíveis.";
+   return;
+  }
+
+  msg.textContent=resultado.total+" criador(es) encontrado(s).";
+
+  lista.innerHTML=resultado.criadores.map(c=>`
+   <article class="card">
+    <h3>${escapar(c.nome)}</h3>
+    <div class="usuario">@${escapar(c.usuario||"criador")}</div>
+    <p class="bio">${escapar(c.biografia||"Criador do PRIVSEXY.")}</p>
+    <a class="botao" href="perfil-criador.html?u=${encodeURIComponent(c.usuario)}">Ver perfil</a>
+   </article>
+  `).join("");
+
+ }catch(e){
+  msg.textContent=e.message||"Erro ao carregar criadores.";
+ }
+}
+carregar();
+</script>
+</body>
+</html>

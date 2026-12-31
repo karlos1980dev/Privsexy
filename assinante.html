@@ -104,18 +104,21 @@ function escapar(v){
 }
 
 function abrir(area,botao){
+ if(area==="criadores"){
+  location.href="criadores.html";
+  return;
+ }
+
  document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("ativo"));
  botao.classList.add("ativo");
 
  const titulos={
-  criadores:"Descobrir criadores",
   assinaturas:"Minhas assinaturas",
   pagamentos:"Histórico de pagamentos",
   perfil:"Meu perfil"
  };
 
  const mensagens={
-  criadores:"O catálogo de criadores será disponibilizado nesta área.",
   assinaturas:"Aqui aparecerão suas assinaturas ativas e encerradas.",
   pagamentos:"Aqui ficará seu histórico de pagamentos.",
   perfil:"Seus dados estão disponíveis no cartão acima."
