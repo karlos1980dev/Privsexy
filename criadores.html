@@ -18,6 +18,7 @@ h2{margin-top:5px}
 .card h3{margin:0 0 8px;color:#e4b8ff}
 .usuario{color:#c89de4;font-size:14px}
 .bio{color:#ddd;line-height:1.5;min-height:48px}
+.preco{color:#e4b8ff;font-size:18px;font-weight:bold;margin:14px 0 6px}
 .botao{display:inline-block;background:#a34bd1;color:white;padding:11px 17px;border-radius:8px;margin-top:10px}
 #msg{color:#c9a7dc;margin:20px 0}
 </style>
@@ -38,6 +39,13 @@ function escapar(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
+}
+
+function formatarPreco(centavos){
+ if(!Number.isInteger(centavos) || centavos < 1000 || centavos > 100000){
+  return "Preço ainda não definido";
+ }
+ return "R$ " + (centavos / 100).toFixed(2).replace(".", ",") + " / mês";
 }
 
 async function carregar(){
@@ -68,6 +76,7 @@ async function carregar(){
     <h3>${escapar(c.nome)}</h3>
     <div class="usuario">@${escapar(c.usuario||"criador")}</div>
     <p class="bio">${escapar(c.biografia||"Criador do PRIVSEXY.")}</p>
+    <p class="preco">${formatarPreco(c.precoAssinaturaCentavos)}</p>
     <a class="botao" href="perfil-criador.html?u=${encodeURIComponent(c.usuario)}">Ver perfil</a>
    </article>
   `).join("");

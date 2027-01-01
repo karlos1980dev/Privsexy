@@ -61,6 +61,19 @@ textarea{min-height:120px;resize:vertical}
 .metric strong{font-size:19px}.two{grid-template-columns:1fr}
 .topbar h1{font-size:21px}
 }
+
+select{
+  width:100%;padding:14px;margin:8px 0 17px;
+  background:#0d0a12;border:1px solid #49305b;
+  border-radius:9px;color:white;font:inherit
+}
+.publicacao-item{
+  background:#130e19;border:1px solid var(--border);
+  border-radius:12px;padding:17px;margin:15px 0
+}
+.publicacao-item h3{overflow-wrap:anywhere}
+.publicacao-item p{overflow-wrap:anywhere}
+.publicacao-item input[type=file]{padding:9px}
 </style>
 </head>
 <body>
@@ -149,6 +162,11 @@ textarea{min-height:120px;resize:vertical}
         <input id="perfilUsuario" minlength="3" maxlength="25" pattern="[a-zA-Z0-9_]+" required>
         <label>Biografia</label>
         <textarea id="perfilBio" maxlength="500" placeholder="Conte um pouco sobre você..."></textarea>
+        <label>Preço mensal para assinantes (R$)</label>
+        <input id="perfilPrecoAssinatura" type="number"
+          min="10" max="1000" step="0.01" required
+          placeholder="Ex.: 29,90">
+        <small>Escolha um valor entre R$ 10,00 e R$ 1.000,00.</small>
         <button type="submit">SALVAR ALTERAÇÕES</button>
         <p id="perfilMensagem" role="status"></p>
       </form>
@@ -157,14 +175,42 @@ textarea{min-height:120px;resize:vertical}
 
   <section class="page" id="page-publicacoes">
     <div class="card">
-      <h2>Minhas publicações</h2>
-      <p class="muted">Seu espaço para organizar conteúdos exclusivos.</p>
-      <div class="placeholder">
-        <div class="symbol">＋</div>
-        <h3>Biblioteca de conteúdo</h3>
-        <p>A área visual de envio de fotos e vídeos está sendo preparada.</p>
-        <span class="pill">PUBLICAÇÃO EM DESENVOLVIMENTO</span>
+      <h2>Minha biblioteca</h2>
+      <p class="muted">Crie publicações e organize seus conteúdos exclusivos.</p>
+
+      <form id="publicacaoForm" class="profile-form">
+        <label>Título da publicação</label>
+        <input id="pubTitulo" minlength="3" maxlength="100"
+          placeholder="Ex.: Meu conteúdo exclusivo" required>
+
+        <label>Descrição</label>
+        <textarea id="pubDescricao" maxlength="2000"
+          placeholder="Descreva sua publicação..."></textarea>
+
+        <label>Preço em reais</label>
+        <input id="pubPreco" type="number" min="0" max="1000000"
+          step="0.01" value="0" required>
+
+        <label>Situação</label>
+        <select id="pubStatus">
+          <option value="rascunho">Salvar como rascunho</option>
+          <option value="publicada">Publicar</option>
+        </select>
+
+        <button id="pubEnviar" type="submit">CRIAR PUBLICAÇÃO</button>
+        <p id="pubMensagem" role="status"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="actions" style="justify-content:space-between;align-items:center">
+        <h2>Minhas publicações</h2>
+        <button type="button" id="atualizarPublicacoes" class="secondary">
+          ATUALIZAR LISTA
+        </button>
       </div>
+      <p id="listaMensagem" class="muted">Carregue suas publicações.</p>
+      <div id="listaPublicacoes"></div>
     </div>
   </section>
 
@@ -213,7 +259,20 @@ textarea{min-height:120px;resize:vertical}
 </div>
 
 <script>
-const API = "";
+const DB = "https://privsexy-98d4c-default-rtdb.firebaseio.com";
+let API = "";
+
+async function apiUrl(){
+  const r = await fetch(DB + "/configuracoes/servidor.json?nocache=" + Date.now(), {
+    cache: "no-store"
+  });
+  if (!r.ok) throw new Error("Não foi possível localizar o servidor.");
+  const d = await r.json();
+  if (!d || !d.urlApi || !d.urlApi.startsWith("https://")) {
+    throw new Error("Servidor temporariamente indisponível.");
+  }
+  return d.urlApi.replace(/\/+$/, "");
+}
 const login = document.getElementById("login");
 const dashboard = document.getElementById("dashboard");
 const mensagem = document.getElementById("mensagem");
@@ -236,6 +295,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   mensagem.textContent="Verificando acesso...";
   mensagem.className="";
   try{
+    API = await apiUrl();
     const resposta=await fetch(API+"/api/auth/login",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -249,7 +309,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
     if(dados.tipo!=="criador")throw new Error("Esta área é exclusiva para criadores.");
     sessionStorage.setItem("privsexy_token",dados.token);
 
-    const respostaPerfil=await fetch("/api/criador/perfil",{
+    const respostaPerfil=await fetch(API+"/api/criador/perfil",{
       headers:{Authorization:"Bearer "+dados.token}
     });
     const perfil=await respostaPerfil.json();
@@ -262,6 +322,10 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
     document.getElementById("perfilNome").value=perfil.nome||"";
     document.getElementById("perfilUsuario").value=perfil.usuario||"";
     document.getElementById("perfilBio").value=perfil.biografia||"";
+    document.getElementById("perfilPrecoAssinatura").value=
+      perfil.precoAssinaturaCentavos != null
+        ? (perfil.precoAssinaturaCentavos / 100).toFixed(2)
+        : "";
     document.getElementById("aviso").textContent=perfil.status==="ativo"
       ?"Sua conta está ativa."
       :"Sua conta está aguardando pagamento. A publicação e as vendas dependerão da ativação do plano.";
@@ -282,13 +346,14 @@ document.getElementById("perfilForm").addEventListener("submit",async e=>{
   msg.textContent="Salvando perfil...";
   msg.className="";
   try{
-    const resposta=await fetch("/api/criador/perfil",{
+    const resposta=await fetch(API+"/api/criador/perfil",{
       method:"PUT",
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
       body:JSON.stringify({
         nome:document.getElementById("perfilNome").value,
         usuario:document.getElementById("perfilUsuario").value,
-        biografia:document.getElementById("perfilBio").value
+        biografia:document.getElementById("perfilBio").value,
+        precoAssinatura:Number(document.getElementById("perfilPrecoAssinatura").value)
       })
     });
     const resultado=await resposta.json();
@@ -311,6 +376,189 @@ document.getElementById("sair").addEventListener("click",()=>{
   mensagem.textContent="Você saiu da sua conta.";
   abrirPagina("inicio");
 });
+
+// BIBLIOTECA DE PUBLICACOES
+async function carregarPublicacoes(){
+  const token = sessionStorage.getItem("privsexy_token");
+  const lista = document.getElementById("listaPublicacoes");
+  const msg = document.getElementById("listaMensagem");
+
+  if(!token || !API){
+    msg.textContent = "Entre novamente para carregar suas publicações.";
+    return;
+  }
+
+  msg.textContent = "Carregando publicações...";
+  lista.replaceChildren();
+
+  try{
+    const resposta = await fetch(API + "/api/criador/publicacoes", {
+      headers:{Authorization:"Bearer " + token}
+    });
+    const dados = await resposta.json();
+
+    if(!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar.");
+
+    const publicacoes = dados.publicacoes || [];
+
+    if(!publicacoes.length){
+      msg.textContent = "Você ainda não criou nenhuma publicação.";
+      return;
+    }
+
+    msg.textContent = publicacoes.length + " publicação(ões) encontrada(s).";
+
+    publicacoes.forEach(pub => {
+      const card = document.createElement("div");
+      card.className = "publicacao-item";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = pub.titulo || "Sem título";
+
+      const descricao = document.createElement("p");
+      descricao.className = "muted";
+      descricao.textContent = pub.descricao || "Sem descrição.";
+
+      const preco = document.createElement("p");
+      preco.textContent = "Preço: R$ " +
+        (Number(pub.precoCentavos || 0) / 100).toFixed(2).replace(".", ",");
+
+      const status = document.createElement("span");
+      status.className = "pill";
+      status.textContent = pub.status === "publicada" ? "PUBLICADA" : "RASCUNHO";
+
+      const midias = document.createElement("p");
+      midias.className = "muted";
+      midias.textContent = "Arquivos cadastrados: " +
+        Object.keys(pub.midias || {}).length;
+
+      const rotulo = document.createElement("label");
+      rotulo.textContent = "Enviar foto ou vídeo";
+
+      const campo = document.createElement("input");
+      campo.type = "file";
+      campo.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
+
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = "ENVIAR ARQUIVO";
+
+      const retorno = document.createElement("p");
+      retorno.setAttribute("role", "status");
+
+      botao.addEventListener("click", async () => {
+        const arquivo = campo.files && campo.files[0];
+
+        if(!arquivo){
+          retorno.textContent = "Selecione uma foto ou vídeo.";
+          retorno.className = "error";
+          return;
+        }
+
+        if(arquivo.size > 20 * 1024 * 1024){
+          retorno.textContent = "O arquivo ultrapassa o limite de 20 MB.";
+          retorno.className = "error";
+          return;
+        }
+
+        const formulario = new FormData();
+        formulario.append("arquivo", arquivo);
+
+        botao.disabled = true;
+        retorno.textContent = "Enviando arquivo...";
+        retorno.className = "";
+
+        try{
+          const resposta = await fetch(
+            API + "/api/criador/publicacoes/" +
+            encodeURIComponent(pub.id) + "/midias",
+            {
+              method:"POST",
+              headers:{Authorization:"Bearer " + token},
+              body:formulario
+            }
+          );
+
+          const dados = await resposta.json();
+          if(!resposta.ok) throw new Error(dados.erro || "Falha no envio.");
+
+          retorno.textContent = "Arquivo armazenado com sucesso.";
+          retorno.className = "success";
+          campo.value = "";
+          await carregarPublicacoes();
+        }catch(erro){
+          retorno.textContent = erro.message;
+          retorno.className = "error";
+        }finally{
+          botao.disabled = false;
+        }
+      });
+
+      card.append(titulo, descricao, preco, status, midias, rotulo, campo, botao, retorno);
+      lista.appendChild(card);
+    });
+  }catch(erro){
+    msg.textContent = erro.message;
+    msg.className = "error";
+  }
+}
+
+document.getElementById("publicacaoForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const token = sessionStorage.getItem("privsexy_token");
+  const botao = document.getElementById("pubEnviar");
+  const msg = document.getElementById("pubMensagem");
+
+  const valor = Number(document.getElementById("pubPreco").value);
+
+  if(!Number.isFinite(valor) || valor < 0 || valor > 1000000){
+    msg.textContent = "Informe um preço válido.";
+    msg.className = "error";
+    return;
+  }
+
+  const precoCentavos = Math.round(valor * 100);
+
+  botao.disabled = true;
+  msg.textContent = "Criando publicação...";
+  msg.className = "";
+
+  try{
+    const resposta = await fetch(API + "/api/criador/publicacoes", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        Authorization:"Bearer " + token
+      },
+      body:JSON.stringify({
+        titulo:document.getElementById("pubTitulo").value.trim(),
+        descricao:document.getElementById("pubDescricao").value.trim(),
+        precoCentavos,
+        status:document.getElementById("pubStatus").value
+      })
+    });
+
+    const dados = await resposta.json();
+    if(!resposta.ok) throw new Error(dados.erro || "Não foi possível criar.");
+
+    msg.textContent = "Publicação criada com sucesso!";
+    msg.className = "success";
+    e.target.reset();
+    document.getElementById("pubPreco").value = "0";
+
+    await carregarPublicacoes();
+  }catch(erro){
+    msg.textContent = erro.message;
+    msg.className = "error";
+  }finally{
+    botao.disabled = false;
+  }
+});
+
+document.getElementById("atualizarPublicacoes")
+  .addEventListener("click", carregarPublicacoes);
+
 </script>
 </body>
 </html>
