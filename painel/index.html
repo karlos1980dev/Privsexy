@@ -439,6 +439,23 @@ async function carregarPublicacoes(){
       campo.type = "file";
       campo.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
 
+      const publico = document.createElement("input");
+      publico.type = "checkbox";
+      publico.disabled = true;
+
+      const rotuloPublico = document.createElement("label");
+      rotuloPublico.append(
+        publico,
+        document.createTextNode(" Exibir no perfil público (somente fotos)")
+      );
+
+      campo.addEventListener("change", () => {
+        const arquivo = campo.files && campo.files[0];
+        const ehFoto = arquivo && arquivo.type.startsWith("image/");
+        publico.disabled = !ehFoto;
+        if (!ehFoto) publico.checked = false;
+      });
+
       const botao = document.createElement("button");
       botao.type = "button";
       botao.textContent = "ENVIAR ARQUIVO";
@@ -463,6 +480,10 @@ async function carregarPublicacoes(){
 
         const formulario = new FormData();
         formulario.append("arquivo", arquivo);
+        formulario.append(
+          "visibilidade",
+          publico.checked ? "publica" : "exclusiva"
+        );
 
         botao.disabled = true;
         retorno.textContent = "Enviando arquivo...";
@@ -485,6 +506,8 @@ async function carregarPublicacoes(){
           retorno.textContent = "Arquivo armazenado com sucesso.";
           retorno.className = "success";
           campo.value = "";
+          publico.checked = false;
+          publico.disabled = true;
           await carregarPublicacoes();
         }catch(erro){
           retorno.textContent = erro.message;
@@ -494,7 +517,7 @@ async function carregarPublicacoes(){
         }
       });
 
-      card.append(titulo, descricao, preco, status, midias, rotulo, campo, botao, retorno);
+      card.append(titulo, descricao, preco, status, midias, rotulo, campo, rotuloPublico, botao, retorno);
       lista.appendChild(card);
     });
   }catch(erro){

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil do Criador | PRIVSEXY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:#f5f5f7;font-family:Arial,sans-serif}
+header{padding:18px;text-align:center;background:#19191f;border-bottom:1px solid #303039}
+header a{color:#ff4d91;text-decoration:none;font-weight:bold}
+main{max-width:760px;margin:25px auto;padding:16px}
+.perfil{background:#1b1b23;border:1px solid #30303a;border-radius:16px;padding:20px}
+h1{margin:0 0 5px;font-size:27px}
+.usuario{color:#aaa;margin-bottom:15px}
+.bio{color:#ddd;line-height:1.6;white-space:pre-wrap}
+.preco{margin:20px 0;padding:15px;background:#29202a;border-radius:12px;color:#ff75ad;font-size:21px;font-weight:bold}
+.carrossel{position:relative;margin-top:20px;background:#08080b;border-radius:14px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+.carrossel img{display:block;width:100%;max-height:520px;object-fit:contain}
+.navegar{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:42px;height:42px;background:#000b;color:white;font-size:25px;cursor:pointer}
+.anterior{left:10px}.proxima{right:10px}
+.contador{text-align:center;color:#bbb;padding:12px}
+.vazio{text-align:center;color:#aaa;padding:35px 12px}
+.erro{text-align:center;color:#ff8cae;padding:30px}
+</style>
+</head>
+<body>
+<header><a href="criadores.html">PRIVSEXY · Criadores</a></header>
+<main>
+  <section class="perfil">
+    <div id="conteudo"><p class="vazio">Carregando perfil...</p></div>
+  </section>
+</main>
+
+<script>
+const DB = "https://privsexy-98d4c-default-rtdb.firebaseio.com";
+const conteudo = document.getElementById("conteudo");
+
+let API = "";
+let fotos = [];
+let indice = 0;
+
+function elemento(tag, texto, classe) {
+  const el = document.createElement(tag);
+  if (texto !== undefined) el.textContent = texto;
+  if (classe) el.className = classe;
+  return el;
+}
+
+function mostrarFoto() {
+  const imagem = document.getElementById("fotoPerfil");
+  const contador = document.getElementById("contadorFotos");
+  if (!imagem || !fotos.length) return;
+
+  imagem.src = API.replace(/\/+$/, "") + fotos[indice].url;
+  contador.textContent = `${indice + 1} de ${fotos.length}`;
+
+  document.getElementById("anterior").hidden = fotos.length < 2;
+  document.getElementById("proxima").hidden = fotos.length < 2;
+}
+
+function formatarPreco(centavos) {
+  if (!Number.isInteger(centavos) || centavos < 1000 || centavos > 100000) {
+    return "Preço ainda não definido";
+  }
+  return (centavos / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  }) + " / mês";
+}
+
+async function iniciar() {
+  try {
+    const parametros = new URLSearchParams(location.search);
+    const usuario = parametros.get("u");
+
+    if (!usuario || !/^[A-Za-z0-9_]{3,25}$/.test(usuario)) {
+      throw new Error("Endereço de perfil inválido.");
+    }
+
+    const configResposta = await fetch(
+      DB + "/configuracoes/servidor.json?nocache=" + Date.now()
+    );
+    if (!configResposta.ok) throw new Error("Não foi possível localizar o servidor.");
+
+    const config = await configResposta.json();
+    API = config && typeof config.urlApi === "string"
+      ? config.urlApi.trim()
+      : "";
+
+    if (!/^https?:\/\//i.test(API)) {
+      throw new Error("Servidor da plataforma indisponível.");
+    }
+
+    const resposta = await fetch(
+      API.replace(/\/+$/, "") +
+      "/api/criador/perfil-publico/" +
+      encodeURIComponent(usuario)
+    );
+
+    const dados = await resposta.json();
+    if (!resposta.ok || !dados.sucesso) {
+      throw new Error(dados.erro || "Criador não encontrado.");
+    }
+
+    fotos = Array.isArray(dados.fotos) ? dados.fotos : [];
+
+    conteudo.replaceChildren();
+
+    conteudo.appendChild(elemento("h1", dados.nome || "Criador"));
+    conteudo.appendChild(elemento("div", "@" + (dados.usuario || usuario), "usuario"));
+
+    if (dados.biografia) {
+      conteudo.appendChild(elemento("p", dados.biografia, "bio"));
+    }
+
+    conteudo.appendChild(
+      elemento("div", formatarPreco(dados.precoAssinaturaCentavos), "preco")
+    );
+
+    if (fotos.length) {
+      const carrossel = elemento("div", undefined, "carrossel");
+      const imagem = elemento("img");
+      imagem.id = "fotoPerfil";
+      imagem.alt = "Foto pública do criador";
+      imagem.loading = "lazy";
+
+      const anterior = elemento("button", "‹", "navegar anterior");
+      anterior.id = "anterior";
+      anterior.type = "button";
+      anterior.setAttribute("aria-label", "Foto anterior");
+      anterior.addEventListener("click", () => {
+        indice = (indice - 1 + fotos.length) % fotos.length;
+        mostrarFoto();
+      });
+
+      const proxima = elemento("button", "›", "navegar proxima");
+      proxima.id = "proxima";
+      proxima.type = "button";
+      proxima.setAttribute("aria-label", "Próxima foto");
+      proxima.addEventListener("click", () => {
+        indice = (indice + 1) % fotos.length;
+        mostrarFoto();
+      });
+
+      carrossel.append(imagem, anterior, proxima);
+      conteudo.appendChild(carrossel);
+      conteudo.appendChild(elemento("div", "", undefined));
+      const contador = elemento("div", "", "contador");
+      contador.id = "contadorFotos";
+      conteudo.appendChild(contador);
+      mostrarFoto();
+    } else {
+      conteudo.appendChild(
+        elemento("div", "Este criador ainda não publicou fotos para exibição pública.", "vazio")
+      );
+    }
+  } catch (erro) {
+    conteudo.replaceChildren(
+      elemento("div", erro.message || "Não foi possível carregar o perfil.", "erro")
+    );
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>
